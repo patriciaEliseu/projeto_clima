@@ -1,25 +1,30 @@
 body {
-  font-family: Arial, sans-serif;
   margin: 0;
-  padding: 0;
-  background: #bfeaf0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
+  font-family: Arial, sans-serif;
+  transition: background 0.3s;
+}
+
+body.day {
+  background: #86d7e2;
+  color: #000;
+}
+
+body.night {
+  background: #1a3d5e;
+  color: #fff;
 }
 
 .container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
   text-align: center;
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  box-shadow: 0 0 10px rgba(0,0,0,0.1);
-  width: 90%;
-  max-width: 400px;
 }
 
 input {
+  font-size: 19px;
   padding: 10px;
   width: 80%;
   margin-bottom: 10px;
@@ -28,8 +33,58 @@ input {
 button {
   padding: 10px 20px;
   cursor: pointer;
+  font-size: 16px;
 }
 
 #weatherResult {
-  margin-top: 20px;
+  font-size: 24px;
 }
+
+#weatherResult i {
+  font-size: 48px;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+
+.weather-card {
+  border: 2px solid #ccc;
+  border-radius: 10px;
+  padding: 50px;
+  max-width: 500px;
+  margin: 0 auto;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.weather-card i {
+  font-size: 64px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+#backButton {
+ background-color: #add8e6; /* azul claro */
+  border: none;
+  width: 150px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 20px auto;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: background 0.3s;
+}
+
+#backButton i {
+  font-size: 19px;
+  color: #333; /* ícone escuro para contraste */
+}
+
+#backButton:hover {
+  background-color: #90c8e0;
+}
+
+
+
+

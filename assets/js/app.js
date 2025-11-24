@@ -1,33 +1,89 @@
+const weatherDescriptions = {
+  0: { text: "Céu limpo", icon: "wi-day-sunny" },
+  1: { text: "Principalmente claro", icon: "wi-day-sunny-overcast" },
+  2: { text: "Parcialmente nublado", icon: "wi-day-cloudy" },
+  3: { text: "Nublado", icon: "wi-cloudy" },
+  45: { text: "Neblina", icon: "wi-fog" },
+  48: { text: "Neblina com gelo", icon: "wi-fog" },
+  51: { text: "Chuvisco leve", icon: "wi-sprinkle" },
+  53: { text: "Chuvisco moderado", icon: "wi-showers" },
+  55: { text: "Chuvisco intenso", icon: "wi-rain" },
+  61: { text: "Chuva leve", icon: "wi-rain-mix" },
+  63: { text: "Chuva moderada", icon: "wi-rain" },
+  65: { text: "Chuva forte", icon: "wi-rain-wind" },
+  71: { text: "Neve leve", icon: "wi-snow" },
+  73: { text: "Neve moderada", icon: "wi-snow" },
+  75: { text: "Neve forte", icon: "wi-snowflake-cold" },
+  80: { text: "Aguaceiro leve", icon: "wi-showers" },
+  81: { text: "Aguaceiro moderado", icon: "wi-rain" },
+  82: { text: "Aguaceiro forte", icon: "wi-rain-wind" },
+  95: { text: "Trovoada", icon: "wi-thunderstorm" },
+  96: { text: "Trovoada com granizo leve", icon: "wi-storm-showers" },
+  99: { text: "Trovoada com granizo forte", icon: "wi-hail" }
+};
+
+function showHome() {
+  document.getElementById("homeView").style.display = "block";
+  document.getElementById("weatherView").style.display = "none";
+}
+
+ window.addEventListener("DOMContentLoaded", () => {
+    const hour = new Date().getHours();
+    document.body.className = hour >= 6 && hour < 18 ? "day" : "night";
+  });
+
+
 async function getWeather() {
   const city = document.getElementById("cityInput").value.trim();
-  if (!city) return alert("Por favor, digite uma cidade.");
+  const resultDiv = document.getElementById("weatherResult");
 
-  const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`;
+  if (!city) {
+    alert("Digite o nome de uma cidade.");
+    return;
+  }
 
   try {
-    const geoRes = await fetch(geoUrl);
+    const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
     const geoData = await geoRes.json();
 
     if (!geoData.results || geoData.results.length === 0) {
-      document.getElementById("weatherResult").innerHTML = "Cidade não encontrada.";
+      resultDiv.innerHTML = "Cidade não encontrada.";
       return;
     }
 
-    const { latitude, longitude } = geoData.results[0];
-    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`;
-
-    const weatherRes = await fetch(weatherUrl);
+    const { latitude, longitude, name, country } = geoData.results[0];
+    const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`);
     const weatherData = await weatherRes.json();
 
     const weather = weatherData.current_weather;
-    document.getElementById("weatherResult").innerHTML = `
-      <h2>${city}</h2>
-      <p>Temperatura: ${weather.temperature}°C</p>
-      <p>Vento: ${weather.windspeed} km/h</p>
-      <p>Condição: ${weather.weathercode}</p>
-    `;
+    const condition = weatherDescriptions[weather.weathercode] || { text: "Condição desconhecida", icon: "wi-na" };
+
+    const now = new Date();
+    const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+    const formattedDate = now.toLocaleDateString("pt-BR", options);
+
+    const hour = now.getHours();
+    document.body.className = hour >= 6 && hour < 18 ? "day" : "night";
+
+    resultDiv.innerHTML = `
+  <div>
+    <div style="font-size: 24px; font-weight: bold;">${name}, ${country}</div>
+    <i class="wi ${condition.icon}"></i>
+    <div style="margin-bottom: 10px;">${condition.text}</div>
+    <div style="font-size: 48px;">${weather.temperature}°</div>
+    <div>${formattedDate}</div>
+  </div>
+`;
+
+
+    document.getElementById("homeView").style.display = "none";
+    document.getElementById("weatherView").style.display = "block";
+
   } catch (error) {
     console.error(error);
-    document.getElementById("weatherResult").innerHTML = "Erro ao buscar dados.";
+    resultDiv.innerHTML = "Erro ao buscar dados.";
   }
+
+ 
+
 }
