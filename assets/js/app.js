@@ -52,7 +52,9 @@ async function getWeather() {
     }
 
     const { latitude, longitude, name, country } = geoData.results[0];
-    const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`);
+
+    const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto`);
+
     const weatherData = await weatherRes.json();
 
     const weather = weatherData.current_weather;
@@ -65,7 +67,7 @@ async function getWeather() {
     const hour = now.getHours();
     document.body.className = hour >= 6 && hour < 18 ? "day" : "night";
 
-    resultDiv.innerHTML = `
+   resultDiv.innerHTML = `
   <div>
     <div style="font-size: 24px; font-weight: bold;">${name}, ${country}</div>
     <i class="wi ${condition.icon}"></i>
@@ -75,6 +77,29 @@ async function getWeather() {
   </div>
 `;
 
+// Previsão dos próximos dias
+const daily = weatherData.daily;
+let forecastHTML = "<h3>Próximos Dias</h3>";
+
+for (let i = 1; i < daily.time.length; i++) {
+  const date = new Date(daily.time[i]);
+  const day = date.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  const max = daily.temperature_2m_max[i];
+  const min = daily.temperature_2m_min[i];
+  const code = daily.weathercode[i];
+  const icon = weatherDescriptions[code]?.icon || "wi-na";
+  const text = weatherDescriptions[code]?.text || "Desconhecido";
+
+  forecastHTML += `
+    <div class="forecast-day">
+      <strong>${day}</strong><br/>
+      <i class="wi ${icon}"></i> ${text}<br/>
+      ${max}° / ${min}°
+    </div>
+  `;
+}
+
+resultDiv.innerHTML += `<div>${forecastHTML}</div>`;
 
     document.getElementById("homeView").style.display = "none";
     document.getElementById("weatherView").style.display = "block";

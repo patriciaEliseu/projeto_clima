@@ -22,7 +22,8 @@ async function getWeatherData(city) {
       throw new Error("Erro ao buscar dados.");
     }
 
-    return { name, country, ...weatherData.current_weather };
+    return { name, country, ...weatherData.current_weather, daily: weatherData.daily };
+
   } catch (error) {
     // só lança erro genérico se for realmente uma falha inesperada
     if (error.message === "Cidade não encontrada." || error.message === "Digite o nome de uma cidade.") {
@@ -42,7 +43,20 @@ describe("getWeatherData - casos de sucesso e falha", () => {
       results: [{ latitude: -22.3, longitude: -47.4, name: "Araras", country: "Brasil" }]
     };
     const mockWeatherResponse = {
-      current_weather: { temperature: 27, windspeed: 12.8, weathercode: 2 }
+      current_weather: { temperature: 27, windspeed: 12.8, weathercode: 2 },
+      daily: {
+        time: [
+          "2025-11-26",
+          "2025-11-27",
+          "2025-11-28",
+          "2025-11-29",
+          "2025-11-30",
+          "2025-12-01"
+        ],
+        temperature_2m_max: [29.2, 30, 32.9, 35.1, 36.6, 31],
+        temperature_2m_min: [12.9, 14.5, 16.8, 17, 17.6, 22.3],
+        weathercode: [3, 3, 1, 3, 3, 96]
+      }
     };
 
     fetch
@@ -52,12 +66,28 @@ describe("getWeatherData - casos de sucesso e falha", () => {
     const result = await getWeatherData("Araras");
 
     expect(result).toEqual({
-      name: "Araras",
-      country: "Brasil",
-      temperature: 27,
-      windspeed: 12.8,
-      weathercode: 2
-    });
+  name: "Araras",
+  country: "Brasil",
+  temperature: 27,
+  windspeed: 12.8,
+  weathercode: 2,
+  daily: {
+    time: [
+      "2025-11-26",
+      "2025-11-27",
+      "2025-11-28",
+      "2025-11-29",
+      "2025-11-30",
+      "2025-12-01"
+    ],
+    temperature_2m_max: [29.2, 30, 32.9, 35.1, 36.6, 31],
+    temperature_2m_min: [12.9, 14.5, 16.8, 17, 17.6, 22.3],
+    weathercode: [3, 3, 1, 3, 3, 96]
+  }
+});
+
+
+    expect(mockWeatherResponse.daily.time.length).toBeGreaterThan(0);
   });
 
   it(" Nome de cidade inexistente lança exceção tratada", async () => {
